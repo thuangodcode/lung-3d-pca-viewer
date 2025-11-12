@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        pre {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <h1>🔧 API Debug Test</h1>
+    
+    <div class="test-box">
+        <h2>Test 1: GET /api/patients</h2>
+        <button onclick="testGetPatients()">Run Test</button>
+        <div id="result1"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>Test 2: Check Console</h2>
+        <p>Mở Developer Tools (F12) và xem Console tab</p>
+    </div>
+
+    <script>
+        // Auto-detect API base URL (works for both local and ngrok)
+        const API_BASE = `${window.location.origin}/api`;
+
+        async function testGetPatients() {
+            const resultDiv = document.getElementById('result1');
+            resultDiv.innerHTML = '<p>⏳ Testing...</p>';
+
+            try {
+                console.log('Fetching:', `${API_BASE}/patients`);
+                const response = await fetch(`${API_BASE}/patients`);
+                console.log('Response:', response);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                console.log('Data:', data);
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✅ Success!</p>
+                    <p><strong>Found ${data.patients.length} patients:</strong></p>
+                    <pre>${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `
+                    <p class="error">❌ Error!</p>
+                    <pre>${error.message}</pre>
+                `;
+            }
+        }
+
+        // Auto-run on load
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('Page loaded, running tests...');
+            testGetPatients();
+        });
+    </script>
+</body>
+</html>

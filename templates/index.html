@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lung 3D Model Viewer - PCA Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3.2">
+    <!-- Three.js CDN with additional modules -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🫁 Lung 3D Model Viewer</h1>
+            <p>Hệ thống phân tích mô hình phổi 3D sử dụng PCA</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel: Controls -->
+            <aside class="control-panel">
+                <div class="panel-section">
+                    <h2>📋 Training Model</h2>
+                    <div class="form-group">
+                        <label for="patient-select">Chọn bệnh nhân:</label>
+                        <select id="patient-select">
+                            <option value="">-- Chọn --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phase-select">Chọn Phase:</label>
+                        <select id="phase-select">
+                            <option value="Both">Both (Cả hai)</option>
+                            <option value="EndExhalation">End Exhalation</option>
+                            <option value="EndInhalation">End Inhalation</option>
+                        </select>
+                    </div>
+
+                    <button id="train-btn" class="btn btn-primary">
+                        🚀 Train Model
+                    </button>
+
+                    <div id="train-progress" class="progress-box" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Đang huấn luyện model...</p>
+                    </div>
+
+                    <div id="train-result" class="result-box" style="display: none;"></div>
+                </div>
+
+                <div class="panel-section">
+                    <h2>👁️ Visualization</h2>
+                    <div class="form-group">
+                        <label for="vis-patient-select">Chọn bệnh nhân:</label>
+                        <select id="vis-patient-select">
+                            <option value="">-- Chọn --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vis-phase-select">Chọn Phase:</label>
+                        <select id="vis-phase-select">
+                            <option value="EndExhalation">End Exhalation</option>
+                            <option value="EndInhalation">End Inhalation</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vis-mode-select">Chế độ hiển thị:</label>
+                        <select id="vis-mode-select">
+                            <option value="Full">Full (Cả hai phổi)</option>
+                            <option value="Left">Left (Phổi trái)</option>
+                            <option value="Right">Right (Phổi phải)</option>
+                        </select>
+                    </div>
+
+                    <button id="load-btn" class="btn btn-success">
+                        📊 Load Model
+                    </button>
+
+                    <div id="load-progress" class="progress-box" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Đang tải model...</p>
+                    </div>
+                </div>
+
+                <!-- Sliders Section -->
+                <div class="panel-section" id="sliders-section" style="display: none;">
+                    <h2>🎚️ PCA Controls</h2>
+                    
+                    <!-- Sliders sẽ được tạo động bởi JavaScript -->
+                    <!-- Mỗi lung (Left/Right) có master slider riêng trong cột của nó -->
+                    <div id="sliders-container"></div>
+                    
+                    <button id="reset-btn" class="btn btn-secondary">
+                        🔄 Reset All
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Right Panel: 3D Viewer -->
+            <main class="viewer-panel">
+                <div class="viewer-header">
+                    <h2>3D Visualization</h2>
+                    <div class="viewer-controls">
+                        <button id="material-btn" class="icon-btn" title="Change Material">💎</button>
+                        <button id="wireframe-btn" class="icon-btn" title="Toggle Wireframe">🔲</button>
+                        <button id="lighting-btn" class="icon-btn" title="Change Lighting">💡</button>
+                        <button id="rotate-btn" class="icon-btn" title="Auto Rotate">🔄</button>
+                        <button id="zoom-reset-btn" class="icon-btn" title="Reset Camera">🎯</button>
+                        <button id="screenshot-btn" class="icon-btn" title="Take Screenshot">📷</button>
+                    </div>
+                </div>
+                <div id="viewer-container" class="viewer-container">
+                    <div class="placeholder">
+                        <div class="placeholder-icon">🫁</div>
+                        <p>Chọn bệnh nhân và nhấn "Load Model" để xem mô hình 3D</p>
+                    </div>
+                </div>
+                <div class="viewer-info">
+                    <div id="viewer-status">Chưa tải model</div>
+                    <div id="viewer-stats"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- JavaScript with cache busting -->
+    <script src="{{ url_for('static', filename='app.js') }}?v=3.1"></script>
+</body>
+</html>

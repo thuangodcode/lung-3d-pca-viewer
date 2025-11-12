@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Ngrok
+ngrok.exe
+ngrok.yml
+*.log
+
+# Large data files (không push lung meshes data lên GitHub)
+# Giữ lại structure nhưng loại data files lớn
+4DMRI_moving_lung_meshes-master/**/*.vtk
+4DMRI_moving_lung_meshes-master/**/*.mha
+LungDeformationPCAModels/**/*.npy
+
+# Test files
+test_*.py
+*.bat
+
+# Documentation drafts
+*.docx
+Notes.docx
+
+# Temporary files
+*.tmp
+temp/
+tmp/
